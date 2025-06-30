@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Productos Cartográficos - Sistema de Información Geográfica</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+  <link rel="stylesheet" href="ol/ol.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  
+</head>
+<body>
+  <!-- PANTALLA LOGIN -->
+  
+  <div id="loginScreen">
+    <div class="background-slideshow">
+      <!-- Using the images from your image paths -->
+      <div class="background-slide" style="background-image: url('/Imagenes/Screenshot_1.jpg'); opacity: 1;"></div>
+      <div class="background-slide" style="background-image: url('/Imagenes/Screenshot_2.jpg');"></div>
+      <div class="background-slide" style="background-image: url('/Imagenes/Screenshot_4.jpg');"></div>
+      <div class="background-overlay"></div>
+    </div>
+  
+    <div class="login-container">
+      <div class="login-header">
+        <div class="city-badge">
+          <i class="fas fa-map-marker-alt"></i> Santa Rosa de Cabal, Risaralda
+        </div>
+        <h2>Portal de Productos Cartográficos</h2>
+        <p>Estudio de Análisis de Amenaza, Evaluación de Vulnerabilidad y Riesgo</p>
+      </div>
+      
+      <div class="product-list">
+        <h4><i class="fas fa-map"></i> Productos cartográficos disponibles:</h4>
+        <ul>
+          <li>Mapas detallados de amenaza por movimiento en masa (alta/media/baja)</li>
+          <li>Estudios de vulnerabilidad en zonas aledañas al Río San Eugenio</li>
+          <li>Evaluación de riesgo en áreas urbanas del casco urbano</li>
+          <li>Levantamientos topográficos y batimétricos del río</li>
+        </ul>
+      </div>
+      
+      <div class="form-group">
+        <i class="fas fa-user"></i>
+        <input id="username" class="form-control" placeholder="Usuario" autocomplete="username" />
+      </div>
+      
+      <div class="form-group">
+        <i class="fas fa-lock"></i>
+        <input id="password" class="form-control" type="password" placeholder="Contraseña" autocomplete="current-password" />
+      </div>
+      
+      <button id="loginBtn" class="login-btn">
+        <i class="fas fa-sign-in-alt"></i> Acceder a Productos Cartográficos
+      </button>
+      
+      <div id="loginError"></div>
+      
+      <div class="contract-info">
+        <p><strong>Convenio Interadministrativo No.00907-2024</strong></p>
+        <p>Municipio de Santa Rosa de Cabal - ALDESARROLLO</p> <p>Río San Eugenio - Casco Urbano - Santa Rosa de Cabal</p>
+        
+      </div>
+      
+      <div class="footer-text">
+        <p>&copy; 2025 <a href="#">GeoGlobal</a> - Sistema de Información Geográfica Río San Eugenio</p>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- Header principal -->
+  <header class="header">
+    <div class="logo">
+      <i class="fas fa-mountain"></i>
+      <span>Estudio de Análisis de Amenaza, Evaluación de Vulnerabilidad y Riesgo</span>
+    </div>
+    <div class="header-controls">
+      <button class="theme-toggle" title="Cambiar tema">
+        <i class="fas fa-moon"></i>
+      </button>
+      <button class="fullscreen-toggle" title="Pantalla completa">
+        <i class="fas fa-expand"></i>
+      </button>
+      <button class="user-menu" title="Menú de usuario">
+        <i class="fas fa-user-circle"></i>
+      </button>
+    </div>
+  </header>
+  
+  <!-- Contenedor principal -->
+  <div class="main-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <button class="sidebar-toggle" id="sidebarToggle" title="Colapsar panel">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      
+      <!-- Tabs del sidebar -->
+      <div class="tabs">
+        <button class="tab active" data-tab="layers">
+          <i class="fas fa-layer-group"></i>
+          <span class="tab-text">Capas</span>
+        </button>
+        <button class="tab" data-tab="measure">
+          <i class="fas fa-ruler-combined"></i>
+          <span class="tab-text">Medición</span>
+        </button>
+        <button class="tab" data-tab="query">
+          <i class="fas fa-search"></i>
+          <span class="tab-text">Consulta</span>
+        </button>
+        <button class="tab" data-tab="upload">
+          <i class="fas fa-upload"></i>
+          <span class="tab-text">Cargar</span>
+        </button>
+        <button class="tab" data-tab="view-pdf">
+          <i class="fa fa-file-pdf"></i>
+          <br>
+          <span class="tab-text">PDF</span>
+        </button>
+        
+      </div>
+      
+      <!-- Contenido del sidebar -->
+      <div class="sidebar-content">
+        <!-- Panel de capas -->
+        <div class="tab-panel active" id="layers-panel">
+          <div class="panel-title">
+            <i class="fas fa-layer-group"></i>
+            <span>Gestión de Capas</span>
+          </div>
+          <div class="panel-content">
+            
+            <div class="form-group">
+              <select class="form-control" id="baseLayerSelect" style="display: none;">
+                <option value="osm">OpenStreetMap</option>
+                <option value="satellite" selected>Imágenes Satelitales</option>
+                <option value="terrain">Terreno</option>
+              </select>
+            </div>
+            
+            <!-- Aquí la función initLayersUI insertará:
+            1. Un campo de búsqueda de capas
+            2. Los encabezados de grupo de capas
+            3. Las listas de capas por grupo 
+            -->
+
+            <div class="search-container">
+              <input  type="text" placeholder="Buscar capas..." id="layerSearch" class="layer-search">
+              <button id="clearLayerSearch" class="search-clear" title="Limpiar búsqueda">
+                <i class="fas fa-times-circle"></i>
+              </button>
+            </div>
+            <div id="layersContainer" class="layers-container"></div>
+            
+             
+            <div class="layers-container" id="layersContainer">
+              <!-- Contenido generado dinámicamente -->
+            </div>
+            <div id="layerOrderContainer" class="form-group">
+              <label>Ordenar capas visibles</label>
+              <div class="layer-order-notice">
+                Active capas para poder ordenarlas
+              </div>
+              
+                <p style="margin: 0 0 10px 0; color: var(--tertiary-color); font-size: 0.9rem;">
+                  <i class="fas fa-info-circle"></i> 
+                  Arrastre las capas para cambiar su orden de visualización. Las capas superiores se muestran encima de las inferiores.
+                </p>
+                 <i class="fas fa-info-circle" style="color: var(--tertiary-color);"></i>
+                  <p style="margin: 5px 0 0 0">Active una o más capas en el panel de gestión para poder organizarlas.</p>
+                  <p style="margin: 5px 0 0 0; font-size: 0.85rem;">El orden de las capas determina cuáles se muestran encima de otras.</p>
+              
+              <!-- Aquí se inyectará la lista draggable -->
+            </div>
+          </div>
+          <div class="measurement-help">
+              <div class="tips-container">
+                <div class="tip-header">
+                  <i class="fas fa-lightbulb"></i> Consejos de uso
+                </div>
+                <ul class="tips-list">
+                  <li>Selecciona las capas que deseas visualizar usando el panel de capas.</li>
+                  <li>Activa o desactiva capas para comparar información espacial.</li>
+                  <li>Ajusta la opacidad para superponer capas y analizar diferencias.</li>
+                  <li>Usa el buscador para encontrar rápidamente capas por nombre.</li>
+                  <li>Recuerda que algunas capas pueden tardar en cargar según su tamaño y resolución.</li>
+                </ul>
+              </div>
+            </div>
+        </div>
+        
+        <!-- Panel de medición -->
+        <div class="tab-panel" id="measure-panel">
+          <div class="panel-title">
+            <i class="fas fa-ruler-combined"></i>
+            <span>Herramientas de Medición</span>
+          </div>
+          <div class="panel-content">
+            <div class="form-group">
+              <label for="measureType">
+                <i ></i> Tipo de medición
+              </label>
+              <select class="form-control" id="measureType">
+                <option value="">Seleccione tipo de medición</option>
+                <option value="length">Distancia</option>
+                <option value="area">Área</option>
+              </select>
+            </div>
+            <div class="measurement-actions">
+              <button class="btn" id="stopMeasure" style="display: none;">
+                <i class="fas fa-stop"></i> Detener
+              </button>
+              <button class="btn" id="clearMeasure">
+                <i class="fas fa-trash"></i> Limpiar todo
+              </button>
+            </div>
+            
+            <div class="form-group">
+              <div class="measurements-list-header">
+                <h4><i id="toggle-measurements" class="fas fa-list fa-fw"></i> Mediciones guardadas</h4>
+                <span class="measurements-count" id="measurementsCount">0</span>
+              </div>
+              <div id="measurementsList" class="measurements-list">
+                <div class="empty-measurements">
+                  No hay mediciones guardadas.
+                  <br>Seleccione un tipo de medición y haga clic en el mapa.
+                </div>
+                <!-- Las mediciones se agregarán aquí dinámicamente -->
+              </div>
+            </div>
+            
+            <div class="measurement-help">
+              <div class="tips-container">
+                <div class="tip-header">
+                  <i class="fas fa-lightbulb"></i> Consejos de uso
+                </div>
+                <ul class="tips-list">
+                  <li>Seleccione el tipo de medición y haga clic en el mapa para comenzar</li>
+                  <li>Haga doble clic para finalizar una medición</li>
+                  <li>Pulse "Detener" para finalizar manualmente</li>
+                  <li>Haga clic en una medición guardada para ver su ubicación</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Panel de consulta -->
+        <div class="tab-panel" id="query-panel">
+          <div class="panel-title">
+            <i class="fas fa-search"></i>
+            <span>Consulta de Datos</span>
+          </div>
+          <div class="panel-content">
+
+            <div class="form-group" id="coordinatePickerContainer">
+              <label>Ir a Google Maps</label>
+              <div class="btn-group">
+                <button class="btn btn-secondary" id="activateCoordinatePicker">
+                  <i ></i> Capturar coordenadas
+                </button>
+              </div>
+              <div id="pickedCoordinates" style="display: none; margin-top: 5px;">
+                <div class="card" style="padding: 5px; background-color: var(--card-bg-color); border: 1px solid var(--border-color); border-radius: var(--border-radius);">
+                  <p id="coordinateDisplay">Lon: --.-----, Lat: --.-----</p>
+                  <a href="#" id="openInGoogleMaps" target="_blank" class="btn btn-sm btn-success">
+                     Abrir en Google Maps
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="queryLayerSelect">Capa para consultar</label>
+              <select class="form-control" id="queryLayerSelect">
+                <option value="">Seleccione una capa</option>
+              </select>
+            </div>
+            <div class="form-group" id="attributesContainer" style="display: none;">
+              <label>Atributo</label>
+              <select class="form-control" id="attributeSelect">
+                <option value="">Seleccione un atributo</option>
+              </select>
+            </div>
+            <div class="form-group" id="filterContainer" style="display: none;">
+              <label>Valor de filtro</label>
+              <input type="text" class="form-control" id="filterValue" placeholder="Valor a buscar...">
+            </div>
+            <button class="btn btn-secondary" id="executeQuery" style="display: none;">
+              <i class="fas fa-search"></i> Ejecutar Consulta
+            </button>
+            <div class="form-group">
+              <label>Resultados</label>
+              <div id="queryResults" style="max-height: 300px; overflow-y: auto; padding: 10px; background-color: #f8f9fa; border-radius: var(--border-radius);">
+                Seleccione una capa y ejecute una consulta
+              </div>
+            </div>
+            <label>Resultados</label>
+            <select id="queryResultsSelect" class="form-control">
+              <option value="">Seleccione un resultado</option>
+            </select>
+            <div class="measurement-help">
+              <div class="tips-container">
+                <div class="tip-header">
+                  <i class="fas fa-lightbulb"></i> Consejos de uso
+                </div>
+                <ul class="tips-list">
+                  <li>Usa los filtros para buscar elementos específicos en la base de datos espacial.</li>
+                  <li>Haga doble clic para finalizar una mediciónPuedes buscar por atributos como nombre, tipo o valor.</li>
+                  <li>Los resultados se mostrarán en la tabla y resaltarán en el mapa.</li>
+                  <li>Haz clic en un resultado para centrar el mapa en ese elemento.</li>
+                  <li>Recuerda limpiar los filtros para hacer nuevas consultas.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Panel de carga -->
+        <div class="tab-panel" id="upload-panel">
+          <div class="panel-title">
+            <i class="fas fa-upload"></i>
+            <span>Carga de Datos</span>
+          </div>
+          <div class="panel-content">
+            <div class="form-group">
+              <label>Tipo de carga</label>
+              <select class="form-control" id="uploadType">
+                <option value="shapefile">Shapefile</option>
+                <option value="geojson">GeoJSON</option>
+                <option value="kml">KMZ</option>
+                
+              </select>
+            </div>
+            <div class="file-upload">
+              <div class="file-drop-area" id="dropArea">
+                <i class="fas fa-cloud-upload-alt fa-2x"></i>
+                <p>Arrastre archivos aquí o haga clic para seleccionar</p>
+                <input type="file" id="fileInput" style="display: none;" multiple>
+              </div>
+              <div id="fileList" style="margin-top: 10px;"></div>
+            </div>
+            <button class="btn btn-success" id="uploadButton" style="margin-top: 10px;" disabled>
+              <i class="fas fa-upload"></i> Subir Archivos
+            </button>
+          </div>
+          <div class="measurement-help">
+              <div class="tips-container">
+                <div class="tip-header">
+                  <i class="fas fa-lightbulb"></i> Consejos de uso
+                </div>
+                <ul class="tips-list">
+                  <li>Puedes subir archivos en formatos GeoJSON, KML, ZIP (shapefile).</li>
+                  <li>Asegúrate que tus datos estén correctamente proyectados o con coordenadas geográficas.</li>
+                  <li>Usa el área de “arrastrar y soltar” para cargar archivos fácilmente.</li>
+                  <li>Carga archivos pequeños para evitar tiempos largos de procesamiento.</li>
+                </ul>
+              </div>
+            </div>
+        </div>
+
+        <!-- Panel de vista PDF proyecto -->
+        <div class="tab-panel" id="view-pdf-panel">
+          <div class="measurement-help">
+              <div class="tips-container">
+                <div class="tip-header">
+                  <i class="fas fa-lightbulb"></i> Consejos de uso
+                </div>
+                <ul class="tips-list">
+                  <li>Seleccione el pdf y se cargara en el mapa georreferenciados.</li>
+                  <li>Recuerde que esto puede tomar unos segundos por el tamaño del pdf.</li>
+                </ul>
+              </div>
+            </div>
+            <!-- aquí debe ir tu contenedor de mapas georreferenciados-->
+            <div id="view-pdf-geo"></div>
+        </div>
+
+
+      </div>
+    </aside>
+    
+    <!-- Contenedor del mapa -->
+    <main class="map-container">
+      <div id="map"></div>
+      <div class="map-controls">
+        <button class="map-control-btn" id="zoomInBtn" title="Acercar"><i class="fas fa-plus"></i></button>
+        <button class="map-control-btn" id="zoomOutBtn" title="Alejar"><i class="fas fa-minus"></i></button>
+        <button class="map-control-btn" id="homeBtn" title="Vista inicial"><i class="fas fa-home"></i></button>
+        <button class="map-control-btn" id="infoToolBtn" title="Información"><i class="fas fa-info"></i></button>
+        <button class="map-control-btn" id="drawPointBtn" title="Dibujar punto"><i class="fas fa-map-marker-alt"></i></button>
+        <button class="map-control-btn" id="drawLineBtn" title="Dibujar línea"><i class="fas fa-draw-polygon"></i></button>
+      </div>
+      <div class="coordinates-container" id="coordinates">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <i class="fas fa-location-dot"></i>
+          <span id="mouseCoordinates">--.---- , --.----</span>
+          <select id="coordSystem" class="coord-select">
+            <option value="geographic">Geográficas</option>
+            <option value="planar">Planas</option>
+            <option value="geodesic">Geodésicas</option>
+          </select>
+        </div>
+      </div>
+      <div class="project-info">
+        <i class="fas fa-info-circle"></i>
+        <span id="projectInfo">Río San Eugenio</span>
+      </div>
+    </main>
+  </div>
+  
+  <!-- Popup para información de features -->
+  <div id="popup" class="ol-popup" style="display: none;">
+    <a href="#" id="popup-closer" class="ol-popup-closer"><i ></i></a>
+    <div id="popup-content"></div>
+  </div>
+  
+  <!-- Loading indicator -->
+  <div id="loadingIndicator"><div class="spinner"></div></div>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+   
+  <script type="module" src="main.js"></script>
+
+  <!-- Scripts  -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Toggle del sidebar
+      const sidebar = document.querySelector('.sidebar');
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      sidebarToggle.addEventListener('click', function() {
+        sidebar.classList.toggle('collapsed');
+        const icon = this.querySelector('i');
+        if (sidebar.classList.contains('collapsed')) {
+          icon.classList.replace('fa-chevron-left','fa-chevron-right');
+        } else {
+          icon.classList.replace('fa-chevron-right','fa-chevron-left');
+        }
+      });
+      // Zoom & Home placeholders
+      document.getElementById('zoomInBtn').addEventListener('click', () => console.log('Zoom In clicked'));
+      document.getElementById('zoomOutBtn').addEventListener('click', () => console.log('Zoom Out clicked'));
+      document.getElementById('homeBtn').addEventListener('click', () => console.log('Home view clicked'));
+      // Tabs
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+          document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+          this.classList.add('active');
+          document.getElementById(this.getAttribute('data-tab')+'-panel').classList.add('active');
+          if (sidebar.classList.contains('collapsed')) {
+            sidebar.classList.remove('collapsed');
+            document.querySelector('#sidebarToggle i').classList.replace('fa-chevron-right','fa-chevron-left');
+          }
+        });
+      });
+      // Theme toggle
+      function isLocalStorageAvailable(){
+        try{ localStorage.setItem('x','x'); localStorage.removeItem('x'); return true; }
+        catch(e){ return false; }
+      }
+      let currentTheme='light';
+      const themeToggle=document.querySelector('.theme-toggle');
+      themeToggle.addEventListener('click',function(){
+        document.body.classList.toggle('dark-theme');
+        const ic=this.querySelector('i');
+        if(document.body.classList.contains('dark-theme')){
+          ic.classList.replace('fa-moon','fa-sun'); currentTheme='dark';
+          if(isLocalStorageAvailable()) localStorage.setItem('theme','dark');
+        } else {
+          ic.classList.replace('fa-sun','fa-moon'); currentTheme='light';
+          if(isLocalStorageAvailable()) localStorage.setItem('theme','light');
+        }
+      });
+      if(isLocalStorageAvailable() && localStorage.getItem('theme')==='dark'){
+        document.body.classList.add('dark-theme');
+        themeToggle.querySelector('i').classList.replace('fa-moon','fa-sun');
+        currentTheme='dark';
+      }
+      // Fullscreen toggle
+      const fullscreenToggle=document.querySelector('.fullscreen-toggle');
+      fullscreenToggle.addEventListener('click',function(){
+        if(!document.fullscreenElement){
+          document.documentElement.requestFullscreen().catch(err=>console.error(err));
+          this.querySelector('i').classList.replace('fa-expand','fa-compress');
+        } else {
+          document.exitFullscreen && document.exitFullscreen();
+          this.querySelector('i').classList.replace('fa-compress','fa-expand');
+        }
+      });
+      // Drag & Drop
+      const dropArea=document.getElementById('dropArea'), fileInput=document.getElementById('fileInput');
+      dropArea.addEventListener('click',()=>fileInput.click());
+      ['dragenter','dragover','dragleave','drop'].forEach(evt=>dropArea.addEventListener(evt,e=>{e.preventDefault(); e.stopPropagation();},false));
+      ['dragenter','dragover'].forEach(evt=>dropArea.addEventListener(evt,()=>dropArea.classList.add('active'),false));
+      ['dragleave','drop'].forEach(evt=>dropArea.addEventListener(evt,()=>dropArea.classList.remove('active'),false));
+      function handleDrop(e){ handleFiles({target:{files:e.dataTransfer.files}}); }
+      function handleFiles(e){ updateFileList(e.target.files); }
+      fileInput.addEventListener('change',handleFiles,false);
+      dropArea.addEventListener('drop',handleDrop,false);
+      function updateFileList(files){
+        const list=document.getElementById('fileList');
+        list.innerHTML='';
+        document.getElementById('uploadButton').disabled = files.length===0;
+        for(const f of files){
+          const item=document.createElement('div');
+          item.className='file-item'; item.style.padding='5px'; item.style.marginBottom='5px';
+          item.style.backgroundColor='#f8f9fa'; item.style.borderRadius='var(--border-radius)';
+          item.innerHTML=`<i class="fas fa-file-alt"></i> ${f.name} <small>(${(f.size/1024/1024).toFixed(2)} MB)</small>`;
+          list.appendChild(item);
+        }
+      }
+           // Simulación de carga de capas
+           loadLayerList();
+      
+      function loadLayerList() {
+        const layersContainer = document.getElementById('layersContainer');
+        const queryLayerSelect = document.getElementById('queryLayerSelect');
+        
+        // Datos de ejemplo
+        const layers = [
+          { id: 'layer1', name: 'Unidades de terreno', visible: true, type: 'vector' },
+          { id: 'layer2', name: 'Construcciones', visible: false, type: 'vector' },
+          { id: 'layer3', name: 'Ortomosaico Santa Rosa', visible: false, type: 'raster' },
+          { id: 'layer4', name: 'Drenajes', visible: false, type: 'vector' },
+          { id: 'layer5', name: 'Vías', visible: false, type: 'vector' },
+          { id: 'layer6', name: 'Perímetros urbanos', visible: false, type: 'vector' },
+          { id: 'layer7', name: 'Curvas de nivel', visible: false, type: 'vector' },
+          { id: 'layer8', name: 'Zonas mineras', visible: true, type: 'vector' },
+        ];
+        
+        // Agregar capas al contenedor
+        layers.forEach(layer => {
+          const layerItem = document.createElement('div');
+          layerItem.className = 'layer-item';
+          if (layer.visible) layerItem.classList.add('active');
+          
+          layerItem.innerHTML = `
+            <div class="layer-name">${layer.name}</div>
+            <div class="layer-controls">
+              <span class="layer-visibility">
+                <i class="fas ${layer.visible ? 'fa-eye' : 'fa-eye-slash'}"></i>
+              </span>
+            </div>
+          `;
+          
+          // Toggle de visibilidad
+          const visibilityToggle = layerItem.querySelector('.layer-visibility');
+          visibilityToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const icon = this.querySelector('i');
+            
+            if (icon.classList.contains('fa-eye')) {
+              icon.classList.remove('fa-eye');
+              icon.classList.add('fa-eye-slash');
+              layerItem.classList.remove('active');
+            } else {
+              icon.classList.remove('fa-eye-slash');
+              icon.classList.add('fa-eye');
+              layerItem.classList.add('active');
+            }
+            
+            // Aquí se pondría la lógica real para mostrar/ocultar la capa
+          });
+          
+          layersContainer.appendChild(layerItem);
+          
+          // Agregar capas vectoriales al selector de consulta
+          if (layer.type === 'vector') {
+            const option = document.createElement('option');
+            option.value = layer.id;
+            option.textContent = layer.name;
+            queryLayerSelect.appendChild(option);
+          }
+        });
+      }
+      
+      // Manejo de consultas
+      const queryLayerSelect = document.getElementById('queryLayerSelect');
+      const attributesContainer = document.getElementById('attributesContainer');
+      const filterContainer = document.getElementById('filterContainer');
+      const executeQueryButton = document.getElementById('executeQuery');
+      
+      queryLayerSelect.addEventListener('change', function() {
+        if (this.value) {
+          attributesContainer.style.display = 'block';
+          filterContainer.style.display = 'block';
+          executeQueryButton.style.display = 'block';
+          
+          // Aquí se cargarían los atributos reales de la capa seleccionada
+          loadLayerAttributes(this.value);
+        } else {
+          attributesContainer.style.display = 'none';
+          filterContainer.style.display = 'none';
+          executeQueryButton.style.display = 'none';
+        }
+      });
+      
+      function loadLayerAttributes(layerId) {
+        const attributeSelect = document.getElementById('attributeSelect');
+        attributeSelect.innerHTML = '<option value="">Seleccione un atributo</option>';
+        
+        // Atributos de ejemplo según la capa
+        let attributes = [];
+        
+        switch(layerId) {
+          case 'layer1': // Unidades de terreno
+            attributes = ['codigo', 'area', 'perimetro', 'codigo_ant', 'codigo_mun'];
+            break;
+          case 'layer2': // Construcciones
+            attributes = ['id', 'tipo', 'niveles', 'uso', 'material'];
+            break;
+          case 'layer4': // Drenajes
+            attributes = ['id', 'nombre', 'tipo', 'longitud'];
+            break;
+          case 'layer5': // Vías
+            attributes = ['id', 'nombre', 'tipo', 'material', 'longitud'];
+            break;
+          case 'layer8': // Zonas mineras
+            attributes = ['id', 'nombre', 'mineral', 'estado', 'titular'];
+            break;
+          default:
+            attributes = ['id', 'nombre'];
+        }
+        
+        // Agregar atributos al selector
+        attributes.forEach(attr => {
+          const option = document.createElement('option');
+          option.value = attr;
+          option.textContent = attr;
+          attributeSelect.appendChild(option);
+        });
+      }
+      
+      // Simular ejecución de consulta
+      executeQueryButton.addEventListener('click', function() {
+        const layerId = queryLayerSelect.value;
+        const attribute = document.getElementById('attributeSelect').value;
+        const filterValue = document.getElementById('filterValue').value;
+        
+        if (!layerId || !attribute || !filterValue) {
+          alert('Por favor complete todos los campos de la consulta');
+          return;
+        }
+        
+        // Mostrar indicador de carga
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        loadingIndicator.classList.add('active');
+        
+        // Simular tiempo de carga
+        setTimeout(() => {
+          loadingIndicator.classList.remove('active');
+          
+          // Mostrar resultados simulados
+          displayQueryResults(layerId, attribute, filterValue);
+        }, 1000);
+      });
+      
+      function displayQueryResults(layerId, attribute, filterValue) {
+        const resultsContainer = document.getElementById('queryResults');
+        
+        // Generar resultados de ejemplo
+        /*
+        let html = `<h4>Resultados para: ${attribute} = "${filterValue}"</h4>`;
+        
+        // Si no hay resultados
+        if (Math.random() > 0.8) {
+          html += '<p>No se encontraron resultados para la consulta.</p>';
+          resultsContainer.innerHTML = html;
+          return;
+        }
+        
+        // Número aleatorio de resultados entre 1 y 5
+        const numResults = Math.floor(Math.random() * 5) + 1;
+        
+        html += `<p>Se encontraron ${numResults} resultados:</p>`;
+        html += '<div class="query-results-list">';
+        
+        for (let i = 1; i <= numResults; i++) {
+          html += `
+            <div class="query-result-item" style="padding: 8px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: var(--border-radius); cursor: pointer;">
+              <strong>Resultado #${i}</strong>
+              <div>
+                <strong>${attribute}:</strong> ${filterValue}${Math.floor(Math.random() * 100)}
+              </div>
+              <div>
+                <strong>ID:</strong> ${layerId}_${Math.floor(Math.random() * 1000)}
+              </div>
+              <button class="btn btn-sm btn-secondary zoom-to-feature" style="margin-top: 5px;">
+                <i class="fas fa-search-location"></i> Zoom
+              </button>
+            </div>
+          `;
+        }
+          
+        
+        html += '</div>';
+        resultsContainer.innerHTML = html;
+        
+        // Agregar listeners a los botones de zoom
+        document.querySelectorAll('.zoom-to-feature').forEach(btn => {
+          btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            // Aquí iría la lógica real para hacer zoom a la feature
+            alert('Haciendo zoom a la feature...');
+          });
+        });
+      */
+      }
+    });
+  </script>
+
+  
+</body>
+</html>

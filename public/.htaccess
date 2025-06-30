@@ -1,0 +1,4 @@
+<IfModule mod_mime.c>
+  # Sirve los .mjs como JavaScript para que carguen como módulos ESM
+  AddType application/javascript .mjs
+</IfModule>
