@@ -2,9 +2,12 @@
 
 import * as pdfjsLib from 'pdfjs-dist/build/pdf';
 import ImageLayer    from 'ol/layer/Image';
+import ImageWMS   from 'ol/source/ImageWMS';
 import ImageStatic   from 'ol/source/ImageStatic';
+import WMSCapabilities from 'ol/format/WMSCapabilities';
 import { fromLonLat } from 'ol/proj';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { GEOSERVER_PATH } from './config.js';
 
 export const uploadedPdfLayers = [];
 

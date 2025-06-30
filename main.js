@@ -46,6 +46,7 @@ import { createLayerSwitcher } from './js/controls.js';
 // IMPORT CORRECTO de tus capas
 import { baseLayer, additionalLayers, additionalLayersCB } from './js/layers.js';
 import { ortoLayer, igacOrtoLayer, ortoMM } from './js/layers.js';
+import { loadPDFLayers } from '/js/layers.js';
 
 // --- SISTEMA DE COORDENADAS -------------------------------------
 function setupAdditionalCoordinateSystems() {
@@ -122,6 +123,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const map = initMap();
     initPdfModule(map, pdfList.pdfs);
     // función que devuelve los grupos de capas incluyendo las cargadas
+
+ loadPDFLayers().then(pdfLayers => {
+     pdfLayers.forEach(layer => {
+       map.addLayer(layer);
+       // opcional: dispara el evento de “layer-added” para que tu UI los detecte
+       document.dispatchEvent(new CustomEvent('layer-added', { detail: layer }));
+     });
+     // refresca UI si la tienes ya montada
+     refreshUI();
+   });
+
  function getLayerGroups() {
    return [
      { title: 'OrtoFotos',        layers: [ ortoLayer, igacOrtoLayer, ...ortoMM ] },

@@ -9,15 +9,16 @@ import {fromLonLat} from 'ol/proj';
 import {createXYZ as createTileGrid} from 'ol/tilegrid';
 import ImageLayer   from 'ol/layer/Image';
 import ImageWMS     from 'ol/source/ImageWMS';
+import WMSCapabilities from 'ol/format/WMSCapabilities';
 import RasterSource from 'ol/source/Raster';
 import {transformExtent} from 'ol/proj';
 
 
 const GEOSERVER_PATH = (() => {
   // En dev: proxy de Vite a http://200.7.107.14:8080
-  if (window.location.hostname === 'localhost') {
-    return '/geoserver';
-  }
+  //if (window.location.hostname === 'localhost') {
+  //  return '/geoserver';
+  //}
   // En prod: usa tu subdominio seguro
   return 'https://geoserver.ctglobal.com.co/geoserver';
 })();
@@ -116,7 +117,7 @@ const layersConfig = [
 ];
 
 const layersConfigCB = [
-  { name: 'AMENAZA POR AVENIDAS TORRENCIALES',    workspace: 'Manizales', layer: 'AMENAZA POR AVENIDAS TORRENCIALES' },
+  { name: 'DETONANTE SISMO',    workspace: 'Manizales', layer: 'DETONANTE SISMO' },
   { name: 'Área de estudio',                      workspace: 'Manizales', layer: 'areaestudio' },
   { name: 'Predios',                              workspace: 'Manizales', layer: 'predios' },
   { name: 'Construcciones',                       workspace: 'Manizales', layer: 'constr_r' },
@@ -148,7 +149,7 @@ export const additionalLayersCB = layersConfigCB.map(({ name, workspace, layer }
       params: {
         LAYERS:      `${workspace}:${layer}`,
         FORMAT:      'image/png',
-        TRANSPARENT: false,
+        TRANSPARENT: true,
         TILED:       true,
       },
       serverType:  'geoserver',
@@ -230,3 +231,107 @@ export const igacOrtoLayer = new TileLayer({
     preload:     2
   })
 });
+
+const layersConfigPDF = [
+  { name: 'DETONANTE SISMO',    workspace: 'Manizales', layer: 'DETONANTE SISMO' },
+  { name: 'Área de estudio',                      workspace: 'Manizales', layer: 'areaestudio' },
+  { name: 'Predios',                              workspace: 'Manizales', layer: 'predios' }
+  
+];
+
+export async function fetchLayerExtent(workspace, layerName) {
+  const url = `${GEOSERVER_PATH}/${workspace}/wms?service=WMS&version=1.3.0&request=GetCapabilities`;
+  console.log(`GetCapabilities → ${url}`);
+
+  // 1) Fetch y parse GetCapabilities
+  const resp = await fetch(url);
+  const xml  = await resp.text();
+  const caps = new WMSCapabilities().read(xml);
+
+  // 2) Recorrer recursivamente para hallar la capa
+  function findLayer(layers) {
+    for (const l of layers) {
+      if (l.Name === `${workspace}:${layerName}` || l.Name === layerName) {
+        return l;
+      }
+      if (l.Layer) {
+        const nested = Array.isArray(l.Layer) ? l.Layer : [l.Layer];
+        const found  = findLayer(nested);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  const root   = caps.Capability.Layer.Layer;
+  const list   = Array.isArray(root) ? root : [root];
+  const target = findLayer(list);
+
+  if (!target) {
+    console.warn(`Capa WMS no encontrada: ${workspace}:${layerName}`);
+    return null;
+  }
+
+  // 3) Buscar BoundingBox en EPSG:9377
+  const bboxEntry = Array.isArray(target.BoundingBox)
+    ? target.BoundingBox.find(b => (b.crs || b.CRS) === 'EPSG:9377')
+    : ((target.BoundingBox.crs || target.BoundingBox.CRS) === 'EPSG:9377'
+        ? target.BoundingBox
+        : null);
+
+  if (!bboxEntry) {
+    console.warn(`Sin BoundingBox EPSG:9377 para ${workspace}:${layerName}`);
+    return null;
+  }
+
+  // 4) Extraer rawExtent [minx, miny, maxx, maxy]
+  const rawExtent = bboxEntry.extent
+    ? bboxEntry.extent
+    : [
+        parseFloat(bboxEntry.minx  ?? bboxEntry.minX),
+        parseFloat(bboxEntry.miny  ?? bboxEntry.minY),
+        parseFloat(bboxEntry.maxx  ?? bboxEntry.maxX),
+        parseFloat(bboxEntry.maxy  ?? bboxEntry.maxY)
+      ];
+
+  console.log(`Raw EPSG:9377 extent for ${workspace}:${layerName} →`, rawExtent);
+
+  // 5) Transformar a EPSG:3857 para uso en el mapa
+  const extent3857 = transformExtent(
+    rawExtent,
+    'EPSG:9377',
+    'EPSG:3857'
+  );
+
+  console.log(`Transformed extent to EPSG:3857 →`, extent3857);
+  return extent3857;
+}
+
+
+
+async function makePDFImageLayer(cfg) {
+  const extent = await fetchLayerExtent(cfg.workspace, cfg.layer);
+  if (!extent) return null;
+
+  return new ImageLayer({
+    title:  cfg.name,
+    extent: extent,
+    source: new ImageWMS({
+      url: `${GEOSERVER_PATH}/${cfg.workspace}/wms`,
+      params: {
+        LAYERS:      `${cfg.workspace}:${cfg.layer}`,
+        FORMAT:      'image/png',
+        TRANSPARENT: false,
+        BGCOLOR:     0xFFFFFF
+      },
+      serverType:  'geoserver',
+      crossOrigin: 'anonymous'
+    })
+  });
+}
+
+export function loadPDFLayers() {
+  return Promise.all(
+    layersConfigPDF.map(cfg => makePDFImageLayer(cfg))
+  ).then(layers => layers.filter(l => l !== null));
+}
