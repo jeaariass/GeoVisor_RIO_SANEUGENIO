@@ -46,7 +46,12 @@ import { createLayerSwitcher } from './js/controls.js';
 // IMPORT CORRECTO de tus capas
 import { baseLayer, additionalLayers, additionalLayersCB } from './js/layers.js';
 import { ortoLayer, igacOrtoLayer, ortoMM } from './js/layers.js';
-import { loadPDFLayers } from '/js/layers.js';
+import { loadPDFTileLayers } from '/js/layers.js';
+
+import { initPresentacionImagenes } from './js/pdfOverlay.js';
+
+
+let pdfLayersGroup = []; // ← agrupará las capas PDF cargadas desde GeoServer
 
 // --- SISTEMA DE COORDENADAS -------------------------------------
 function setupAdditionalCoordinateSystems() {
@@ -124,24 +129,40 @@ document.addEventListener('DOMContentLoaded', () => {
     initPdfModule(map, pdfList.pdfs);
     // función que devuelve los grupos de capas incluyendo las cargadas
 
- loadPDFLayers().then(pdfLayers => {
-     pdfLayers.forEach(layer => {
-       map.addLayer(layer);
-       // opcional: dispara el evento de “layer-added” para que tu UI los detecte
-       document.dispatchEvent(new CustomEvent('layer-added', { detail: layer }));
-     });
-     // refresca UI si la tienes ya montada
-     refreshUI();
-   });
+    
 
- function getLayerGroups() {
-   return [
-     { title: 'OrtoFotos',        layers: [ ortoLayer, igacOrtoLayer, ...ortoMM ] },
-     { title: 'Tematico',         layers: additionalLayers },
-     { title: 'Cartografía Base', layers: additionalLayersCB },
-     { title: 'Cargadas',         layers: uploadedLayers }
-   ];
- }
+  loadPDFTileLayers().then(layers => {
+  pdfLayersGroup = layers;
+  layers.forEach(layer => {
+    map.addLayer(layer);
+    document.dispatchEvent(new CustomEvent('layer-added', { detail: layer }));
+  });
+  refreshUI();
+
+  // Centra la vista al primer PDF si existe
+  /*
+  if (pdfLayersGroup.length) {
+    const firstLayer = pdfLayersGroup[0];
+    const extent = firstLayer.getExtent?.();
+    if (extent) {
+      map.getView().fit(extent, { duration: 600, padding: [40, 40, 40, 40] });
+    }
+  }*/
+});
+
+  function getLayerGroups() {
+    const grupos = [
+      { title: 'OrtoFotos',        layers: [ ortoLayer, igacOrtoLayer, ...ortoMM ] },
+      { title: 'Tematico',         layers: additionalLayers },
+      { title: 'Cartografía Base', layers: additionalLayersCB },
+      { title: 'PDF',              layers: pdfLayersGroup },
+      { title: 'Cargadas',         layers: uploadedLayers.filter(l => !(l.get && l.get('isPdf'))) }
+    ];
+    // DEBUG: Verifica los títulos en consola
+    //console.log('Grupo PDF:', grupos[3].layers.map(l => l.get && l.get('title')));
+    //console.log('Grupo Cargadas:', grupos[4].layers.map(l => l.get && l.get('title')));
+    return grupos;
+  }
   function initLayersUI(map) {
    // 1) obtenemos el contenedor real del DOM
   const layersContainer = document.getElementById('layersContainer');
@@ -424,8 +445,18 @@ document.addEventListener('DOMContentLoaded', () => {
             slider.title = `Opacidad: ${Math.round(v * 100)}%`;
           });
       });
+
       orderLayers.push(layer);
-      uploadedLayers.push(layer);    // <-- guardamos en el grupo “Cargadas”
+
+      if (!(layer.get && layer.get('isPdf'))) {
+        uploadedLayers.push(layer);
+        //console.log('Añadida a uploadedLayers:', layer.get && layer.get('title'));
+      } else {
+        //console.log('NO se añade a uploadedLayers porque es PDF');
+      }
+
+      // Verifica el contenido de los arrays
+      //console.log('uploadedLayers:', uploadedLayers.map(l => l.get && l.get('title')));
       refreshUI();
     });
 
@@ -505,6 +536,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     initPdfModule(map, pdfList.pdfs);
+        document.querySelector('[data-tab="view-pdf"]').addEventListener('click', () => {
+      initPresentacionImagenes();
+    });
+    //initPresentacionImagenes();
 
   
   } catch (e) {

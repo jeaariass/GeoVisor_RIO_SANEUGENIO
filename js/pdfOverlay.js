@@ -11,15 +11,10 @@ import { GEOSERVER_PATH } from './config.js';
 
 export const uploadedPdfLayers = [];
 
-// 1) Dile a PDF.js dónde está el worker
 const basePath = import.meta.env.BASE_URL || '/';
 
-//const workerPath = basePath.endsWith('/') ? basePath + 'pdf.worker.min.mjs' : basePath + '/pdf.worker.min.mjs';
-//const workerPath = basePath.endsWith('/') ? basePath + 'pdf.worker.min.js' : basePath + '/pdf.worker.min.js';
-
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
-//pdfjsLib.GlobalWorkerOptions.workerSrc = 'public/pdf.worker.min.js';
-//pdfjsLib.GlobalWorkerOptions.workerSrc = workerPath;
+
 
 
 // 2) Extents georreferenciados de cada PDF
@@ -29,476 +24,7 @@ const pdfExtents = {
   543090, // Y abajo derecha
   -8418130, //X abajo derecha
   543930  // Y arriba izquierda
-],
-  "ALTURA DE LA LÁMINA DE FLUJO.pdf": [
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "AMENAZA POR AVENIDAS TORRENCIALES.pdf": [
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "AMENAZA POR INUNDACIÓN.pdf": [
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "AMENAZA POR MOVIMIENTOS EN MASA.pdf": [
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
- "BARRIOS.pdf": [
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "BATIMETRÍA.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "CARTOGRAFÍA BASE.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "COBERTURAS DE LA TIERRA.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "COMPONENTES ANTRÓPICOS.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "COMPONENTES NATURALES.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "CONECTIVIDAD ECOLÓGICA.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "DETONANTE SISMO.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "DIRECCIÓN DE FLUJO.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "DISEÑO PRELIMINAR DE OBRAS.pdf":[
-  
-],
-  "DISTANCIA A VÍAS.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "DISTANCIA DE VIVIENDAS A BOSQUES.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "DIVISIÓN PREDIAL.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "ELEMENTOS EXPUESTOS.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "ELEMENTOS GEOMORFOLÓGICOS.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "ELEMENTOS Y RASGOS GEOMORFOLÓGICOS.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "EXPOSICIÓN DE ALUMBRADO PÚBLICO A AVENIDAS TORRENCIALES.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "EXPOSICIÓN DE ALUMBRADO PÚBLICO ANTE MOVIMIENTOS EN MASA.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "EXPOSICIÓN DE RED ELÉCTRICA A AVENIDAS TORRENCIALES.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "EXPOSICIÓN DE RED ELÉCTRICA A MOVIMIENTOS EN MASA.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "GEOLOGÍA LOCAL.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "INFRAESTRUCTURA.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-"INUNDACIÓN ESCENARIO 100 AÑOS.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-"INUNDACIÓN ESCENARIO 2 AÑOS.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-"INVENTARIO URBANO.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "LOCALIZACIÓN DE RED ELÉCTRICA.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "LOCALIZACIÓN POSTES DE ALUMBRADO PÚBLICO.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "LOCALIZACIÓN PUNTOS DE MUESTREO.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "LOCALIZACIÓN SEVS.pdf":[
-   
-],
-  "MODELO DE ELEVACIÓN DIGITAL DEL TERRENO.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "NÚMERO DE FROUDE - AVT.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "NÚMERO DE FROUDE.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "OBRAS HIDRÁULICAS.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "ORDENAMIENTO PAISAJÍSTICO.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "PAISAJE.pdf":[
-  
-],
-  "PENDIENTES DEL TERRENO - GRADOS.pdf":[
-    -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "PENDIENTES DEL TERRENO.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "PRESIÓN ANTRÓPICA.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "PROCESOS MORFODINÁMICOS.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "PROXIMIDAD AL RÍO.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "PUNTOS DE CONTROL.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "PUNTOS PANORÁMICOS ÁREA DE BOSQUE.pdf":[
- 
-],
-  "PUNTOS PANORÁMICOS ÁREA DE PROCESO MORFODINÁMICO.pdf":[
- 
-],
-  "RASGOS MORFODINÁMICOS.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "RELIEVE RELATIVO.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "RETIRO AMBIENTAL.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "RIESGO POR AVENIDAS TORRENCIALES.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "RIESGO POR INUNDACIÓN.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "RIESGO POR MOVIMIENTOS EN MASA.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "SECCIONES TRANSVERSALES DE ANÁLISIS DE ESTABILIDAD.pdf":[
-  
-],
-  "SECCIONES TRANSVERSALES DEL RÍO SAN EUGENIO.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "SUSCEPTIBILIDAD POR MOVIMIENTOS EN MASA.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "TIPOS DE CONSTRUCCIONES.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "TIPOS DE ESPACIO PÚBLICO.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "TIPOS DE PAISAJE.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "TOPOGRAFÍA.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "UNIDAD DE CONSTRUCCIÓN.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "UNIDAD HIDROGEOLÓGICA.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "UNIDADES GEOLÓGICAS INGENIERÍA.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "UNIDADES GEOLÓGICAS SUPERFICIALES.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "USO ACTUAL DEL SUELO.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "VALOR VISUAL.pdf":[
-   -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "VELOCIDAD DE AGUA.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "VELOCIDAD DE FLUJO.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "VULNERABILIDAD POR AVENIDAS TORRENCIALES.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "VULNERABILIDAD POR INUNDACIÓN.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "VULNERABILIDAD POR MOVIMIENTOS EN MASA.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "VULNERABILIDAD.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "ZONAS DE RECARGA.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "ZONIFICACIÓN DE OPORTUNIDADES DE INTERVENCIÓN.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
-  "ÁREA DE AFECTACIÓN.pdf":[
-  
-],
-  "ÁREA DE CONFLICTO.pdf":[
-
-],
- "ÁREA DE OBRAS PROYECTADAS.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
- "ÁREAS CON CONDICION DE RIESGO POR AVENIDAS TORRENCIALES.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
- "ÁREAS CON CONDICION DE RIESGO POR INUNDACIÓN.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
- "ÁREAS CON CONDICIÓN DE RIESGO POR MOVIMIENTOS EN MASA.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
- "ÁREAS DE RECUPERACIÓN Y RESTAURACIÓN.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
-],
- "ÁREAS VERDES.pdf":[
-  -8419246,  //X arriba izquierda
-  543090, // Y abajo derecha
-  -8418130, //X abajo derecha
-  543930  // Y arriba izquierda
 ]
-
   // …añade aquí todos los que necesites…
 };
 
@@ -507,47 +33,113 @@ const pdfExtents = {
  * @param {ol.Map} map
  * @param {string} pdfName – clave en pdfExtents
  */
-/*
-export async function addPdfOverlay(map, pdfName) {
-  const extent = pdfExtents[pdfName];
-  if (!extent) {
-    return alert(`No hay extent definido para: ${pdfName}`);
+
+
+
+/**
+ * Inicializa el visor de presentación de imágenes/PDFs
+ * @param {string} jsonUrl - Ruta al archivo JSON de carpetas
+ * @param {string} containerId - id del div donde se debe mostrar la lista
+ */
+
+export async function initPresentacionImagenes() {
+  const cont = document.getElementById('panel-carpetas');
+  if (!cont) {
+    console.error('No existe el contenedor #panel-carpetas');
+    return;
   }
-  const basePath = import.meta.env.BASE_URL || '/';
-  const pdfBaseUrl = basePath.endsWith('/') ? basePath + 'pdf/' : basePath + '/pdf/';
-  const url = pdfBaseUrl + encodeURIComponent(pdfName);
+  cont.innerHTML = '';
 
-  // Cargar documento y página 1
-  const loadingTask = pdfjsLib.getDocument(url);
-  const pdfDoc      = await loadingTask.promise;
-  const page        = await pdfDoc.getPage(1);
-  const viewport    = page.getViewport({ scale: 1 });
-  const canvas      = document.createElement('canvas');
-  canvas.width      = viewport.width;
-  canvas.height     = viewport.height;
-  const ctx         = canvas.getContext('2d');
-  await page.render({ canvasContext: ctx, viewport }).promise;
+  let carpetas;
+  try {
+    const resp = await fetch('./PresentacionImagenes.json');
+    carpetas = await resp.json();
+    if (!Array.isArray(carpetas)) throw new Error('JSON no es un array');
+    // Solo para depuración
+    console.log('Contenido JSON:', carpetas);
+  } catch (e) {
+    cont.innerHTML = '<span style="color:red">Error cargando carpetas</span>';
+    console.error('Error cargando carpetas:', e);
+    return;
+  }
 
-  // Crear capa y añadirla
-  const layer = new ImageLayer({
-    source: new ImageStatic({
-      url:          canvas.toDataURL('image/png'),
-      imageExtent:  extent,
-      projection:   map.getView().getProjection()
-    }),
-    opacity: 0.8,
-    title:   pdfName,
-    zIndex:  500
+  carpetas.forEach(carpeta => {
+    const carpetaDiv = document.createElement('div');
+    carpetaDiv.textContent = carpeta.name;
+    carpetaDiv.style.cursor = 'pointer';
+    carpetaDiv.style.fontWeight = 'bold';
+    carpetaDiv.onclick = () => mostrarArchivosCarpeta(carpeta.name, carpeta.files);
+    cont.appendChild(carpetaDiv);
   });
-  map.addLayer(layer);
+}
 
-  // Agrega esta línea para avisar al UI que se agregó una capa nueva
-  document.dispatchEvent(new CustomEvent('layer-added', { detail: layer }));
+function mostrarArchivoComo(archivo, nombreCarpeta) {
+  const rutaBase = './PresentacionImagenes/' + encodeURIComponent(nombreCarpeta) + '/';
+  const url = rutaBase + encodeURIComponent(archivo);
 
-  // Luego ajusta la vista
-  map.getView().fit(extent, { duration: 600, padding: [20,20,20,20] });
-  
-}*/
+  if (archivo.toLowerCase().endsWith('.pdf')) {
+    // PDF centrado
+    return `
+      <div style="margin-bottom: 1em; text-align: center;">
+        <span style="color:#1976d2; font-weight:bold;">📄 ${archivo}</span><br>
+        <iframe src="${url}" style="width:90%;height:500px;border:1px solid #ccc;margin:0 auto;display:block;"></iframe>
+      </div>
+    `;
+  } else if (archivo.toLowerCase().match(/\.(jpg|jpeg|png|gif)$/i)) {
+    // Imagen centrada
+    return `
+      <div style="margin-bottom: 1em; text-align: center;">
+        <img src="${url}" alt="${archivo}" style="max-width:90%;max-height:400px;display:block;margin:0 auto 8px auto;border:1px solid #ccc;box-shadow:0 2px 10px #0002;"/>
+        <br><span style="font-size:14px;color:#333;">${archivo}</span>
+      </div>
+    `;
+  } else {
+    return `<a href="${url}" target="_blank">${archivo}</a>`;
+  }
+}
+
+function mostrarArchivosCarpeta(nombreCarpeta, archivos) {
+  const modal = document.getElementById('modal-archivos');
+  if (!modal) {
+    alert('No existe el div modal-archivos');
+    return;
+  }
+  modal.innerHTML = `
+    <div style="margin: 80px auto 0 auto; max-width: 900px; background: #fff; border-radius: 10px; box-shadow:0 8px 24px #0003;">
+      <div style="padding:1.2em 2em 1em 2em; display:flex;justify-content:space-between;align-items:center;background:#2d3a4c;color:#fff;border-top-left-radius: 10px;border-top-right-radius: 10px;">
+        <h2 style="margin:0;">${nombreCarpeta}</h2>
+        <button id="cerrar-modal" style="font-size:2em;padding:0.2em 0.8em;background:none;border:none;color:#fff;cursor:pointer;">✖</button>
+      </div>
+      <ul style="list-style:none;padding:2em;">
+        ${archivos.map(archivo => 
+          `<li style="margin-bottom:1em;">
+            ${mostrarArchivoComo(archivo, nombreCarpeta)}
+          </li>`
+        ).join('')}
+      </ul>
+    </div>
+  `;
+  modal.style.display = 'block';
+
+  // Botón cerrar
+  document.getElementById('cerrar-modal').onclick = () => {
+    modal.style.display = 'none';
+    modal.innerHTML = '';
+  };
+}
+
+
+
+function cerrarModal() {
+  document.getElementById('modal-archivos').style.display = 'none';
+}
+
+
+
+
+
+
+
 export async function createPdfOverlay(pdfName, map) {
   const extent = pdfExtents[pdfName];
   if (!extent) {
@@ -580,7 +172,7 @@ export async function createPdfOverlay(pdfName, map) {
     zIndex: 500
   });
 
-  return layer;
+  //return layer;
 }
 /**
  * Inicializa el sidebar de PDFs y engancha los clicks
@@ -611,12 +203,12 @@ export function initPdfModule(map, pdfList) {
       const layer = await createPdfOverlay(name, map);
       if (!layer) return;
       map.addLayer(layer);
-      uploadedPdfLayers.push(layer);
+      //uploadedPdfLayers.push(layer);
 
       // Disparar evento para añadir a la UI de capas y refrescar controles
-      document.dispatchEvent(new CustomEvent('layer-added', { detail: layer }));
+      //document.dispatchEvent(new CustomEvent('layer-added', { detail: layer }));
     });
 
-    container.appendChild(a);
+    //container.appendChild(a);
   });
 }

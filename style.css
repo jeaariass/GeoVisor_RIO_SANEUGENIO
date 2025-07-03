@@ -1608,6 +1608,7 @@ body.dark-theme .tip-header {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 10px;
 }
 
 /* Controles de la capa */
@@ -2052,6 +2053,7 @@ body.dark-theme .base-layer-select-container label {
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius);
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+  font-size: 10px
 }
 
 #layerList li {
@@ -2265,7 +2267,7 @@ body.dark-theme .layer-order-notice {
   display: flex;
   align-items: center;
   width: 90px;
-  margin-right: 10px;
+  margin-right: 17px;
 }
 
 #layerList .layer-opacity-slider {
@@ -2276,7 +2278,7 @@ body.dark-theme .layer-order-notice {
   border-radius: 3px;
   background: #ddd;
   outline: none;
-  margin-right: 10px;
+  margin-right: 0px;
 }
 
 #layerList .layer-opacity-slider::-webkit-slider-thumb {
@@ -2298,6 +2300,7 @@ body.dark-theme .layer-order-notice {
   cursor: pointer;
   border: none;
   transition: all 0.3s ease;
+  
 }
 
 #layerList .layer-opacity-value {
@@ -2648,4 +2651,63 @@ body.dark-theme .layer-search {
 .igac-layer canvas {
   /* Aplicamos aquí el filtro SVG de threshold */
   filter: url(#darkThreshold);
+}
+
+/* Estilos para el contenedor de capas */
+.modal-visor {
+  position: fixed;
+  left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(30,30,40,0.83);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-header {
+  background: #2d3a4c;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8em 2em;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  font-size: 1.1em;
+  font-weight: bold;
+  position: relative;
+  z-index: 10;
+}
+
+.cerrar-modal {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 2em;
+  cursor: pointer;
+  margin-left: 1em;
+}
+
+.modal-body {
+  background: #fff;
+  padding: 0;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  min-width: 60vw;
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-body iframe,
+.modal-body img {
+  width: 90vw;
+  max-width: 1200px;
+  height: 70vh;
+  max-height: 85vh;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 2px 16px #0004;
+  background: #fff;
 }
